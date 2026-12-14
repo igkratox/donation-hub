@@ -36,7 +36,7 @@
 
   window.addEventListener('message', function (event) {
     if (event.data && event.data.type === 'donation-hub-resize' && event.data.projectId === project) {
-      iframe.style.height = Math.max(520, Number(event.data.height) + 12) + 'px';
+      iframe.style.height = Math.max(520, Number(event.data.height)) + 'px';
     }
   });
 })();

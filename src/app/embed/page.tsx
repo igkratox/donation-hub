@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useEffect } from 'react';
+import React, { Suspense, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { DonationPanel } from '@/components/DonationPanel';
 
@@ -16,24 +16,32 @@ function EmbedContent() {
   const userPhone = params.get('user_phone') || undefined;
 
   const hasUser = Boolean(userName || userUsername || userEmail || userPhone);
+  const wrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+
+    let lastHeight = 0;
     const sendHeight = () => {
-      const height = document.documentElement.scrollHeight;
-      window.parent?.postMessage(
-        { type: 'donation-hub-resize', projectId, height },
-        '*'
-      );
+      const height = Math.ceil(el.getBoundingClientRect().height);
+      if (height > 0 && height !== lastHeight) {
+        lastHeight = height;
+        window.parent?.postMessage(
+          { type: 'donation-hub-resize', projectId, height },
+          '*'
+        );
+      }
     };
 
     sendHeight();
     const observer = new ResizeObserver(sendHeight);
-    observer.observe(document.body);
+    observer.observe(el);
     return () => observer.disconnect();
   }, [projectId]);
 
   return (
-    <div className="p-2 bg-transparent">
+    <div ref={wrapperRef} className="p-2 bg-transparent">
       <DonationPanel
         projectId={projectId}
         projectName={projectName}
