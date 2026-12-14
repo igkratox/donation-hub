@@ -54,7 +54,54 @@ export interface DonationPanelProps {
   subtitle?: string;
   apiBaseUrl?: string;
   user?: DonationUserContext;
+  initialTab?: 'donate' | 'leaderboard';
 }
+
+interface MethodTheme {
+  accent: string;
+  headerBg: string;
+  border: string;
+  submitBg: string;
+  badgeBg: string;
+}
+
+const METHOD_THEMES: Record<string, MethodTheme> = {
+  bkash: {
+    accent: '#E2136E',
+    headerBg: 'linear-gradient(135deg, rgba(226,19,110,0.28) 0%, rgba(15,23,42,0.96) 75%)',
+    border: 'rgba(226,19,110,0.45)',
+    submitBg: '#E2136E',
+    badgeBg: 'rgba(226,19,110,0.18)',
+  },
+  nagad: {
+    accent: '#F6921E',
+    headerBg: 'linear-gradient(135deg, rgba(246,146,30,0.28) 0%, rgba(15,23,42,0.96) 75%)',
+    border: 'rgba(246,146,30,0.45)',
+    submitBg: '#EA580C',
+    badgeBg: 'rgba(246,146,30,0.18)',
+  },
+  rocket: {
+    accent: '#8C3494',
+    headerBg: 'linear-gradient(135deg, rgba(140,52,148,0.34) 0%, rgba(15,23,42,0.96) 75%)',
+    border: 'rgba(168,85,247,0.45)',
+    submitBg: '#9333EA',
+    badgeBg: 'rgba(140,52,148,0.22)',
+  },
+  bangla_qr: {
+    accent: '#00A859',
+    headerBg: 'linear-gradient(135deg, rgba(0,168,89,0.26) 0%, rgba(15,23,42,0.96) 75%)',
+    border: 'rgba(16,185,129,0.45)',
+    submitBg: '#059669',
+    badgeBg: 'rgba(0,168,89,0.18)',
+  },
+  visa: {
+    accent: '#2563EB',
+    headerBg: 'linear-gradient(135deg, rgba(26,31,113,0.55) 0%, rgba(37,99,235,0.22) 55%, rgba(15,23,42,0.96) 90%)',
+    border: 'rgba(59,130,246,0.45)',
+    submitBg: '#2563EB',
+    badgeBg: 'rgba(37,99,235,0.2)',
+  },
+};
 
 const DEFAULT_METHOD_LOGOS: Record<string, string> = {
   bkash: '/logos/bkash.svg',
@@ -85,8 +132,9 @@ export function DonationPanel({
   subtitle = 'Donate via bKash, Nagad, Rocket, Bangla QR, or Visa Card. Verified donors appear on the leaderboard.',
   apiBaseUrl = '',
   user,
+  initialTab = 'donate',
 }: DonationPanelProps) {
-  const [activeTab, setActiveTab] = useState<'donate' | 'leaderboard'>('donate');
+  const [activeTab, setActiveTab] = useState<'donate' | 'leaderboard'>(initialTab);
   const [methods, setMethods] = useState<DynamicPaymentMethod[]>(FALLBACK_METHODS);
   const [selectedMethodId, setSelectedMethodId] = useState<string>(
     FALLBACK_METHODS[0].id
@@ -119,6 +167,14 @@ export function DonationPanel({
 
   const activeConfig =
     methods.find((m) => m.id === selectedMethodId) || methods[0];
+
+  const activeTheme: MethodTheme = METHOD_THEMES[activeConfig.id] || {
+    accent: activeConfig.accent || '#3b82f6',
+    headerBg: `linear-gradient(135deg, ${activeConfig.accent || '#3b82f6'}33 0%, rgba(15,23,42,0.96) 75%)`,
+    border: `${activeConfig.accent || '#3b82f6'}66`,
+    submitBg: activeConfig.accent || '#2563EB',
+    badgeBg: `${activeConfig.accent || '#3b82f6'}26`,
+  };
 
   const fetchLeaderboard = useCallback(
     async (showSpinner = false) => {
@@ -284,13 +340,26 @@ export function DonationPanel({
   const methodLabelMap = new Map(methods.map((m) => [m.id, m.label]));
 
   return (
-    <div className="w-full max-w-2xl mx-auto rounded-2xl border border-slate-800 bg-slate-900/95 text-slate-100 shadow-2xl overflow-hidden">
+    <div
+      className="w-full max-w-2xl mx-auto rounded-2xl border bg-slate-900/95 text-slate-100 shadow-2xl overflow-hidden transition-colors duration-300"
+      style={{ borderColor: activeTheme.border }}
+    >
       {/* Header */}
-      <div className="p-6 border-b border-slate-800 bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800/80">
+      <div
+        className="p-6 border-b transition-all duration-300"
+        style={{ background: activeTheme.headerBg, borderColor: activeTheme.border }}
+      >
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 text-xs font-medium px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 mb-2">
-              <Heart className="w-3.5 h-3.5 fill-rose-400" />
+            <div
+              className="inline-flex items-center gap-2 text-xs font-medium px-2.5 py-1 rounded-full border mb-2"
+              style={{
+                backgroundColor: activeTheme.badgeBg,
+                borderColor: activeTheme.border,
+                color: '#fff',
+              }}
+            >
+              <Heart className="w-3.5 h-3.5" style={{ color: activeTheme.accent, fill: activeTheme.accent }} />
               <span>{projectName || projectId}</span>
             </div>
             <h2 className="text-xl font-bold tracking-tight text-white">{title}</h2>
@@ -661,7 +730,8 @@ export function DonationPanel({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-white text-slate-950 hover:bg-slate-200 disabled:opacity-60 font-semibold text-sm py-2.5 transition"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl text-white hover:opacity-90 disabled:opacity-60 font-semibold text-sm py-2.5 transition"
+                style={{ backgroundColor: activeTheme.submitBg }}
               >
                 {submitting ? (
                   <>
@@ -686,8 +756,14 @@ export function DonationPanel({
                 <span>Loading leaderboard...</span>
               </div>
             ) : leaderboard.length === 0 ? (
-              <div className="py-12 text-center text-slate-400 text-sm">
-                No verified donations yet for this project. Be the first supporter!
+              <div className="py-10 px-4 text-center rounded-xl border border-dashed border-slate-800 bg-slate-950/50 space-y-2">
+                <div className="text-2xl">🏆</div>
+                <p className="text-sm font-semibold text-slate-200">
+                  এই প্রজেক্টের জন্য এখনো কেউ ডোনেট করেনি!
+                </p>
+                <p className="text-xs text-slate-400">
+                  যেকোনো অ্যামাউন্ট ডোনেট করে লিডারবোর্ডে ১ম হয়ে যান!
+                </p>
               </div>
             ) : (
               leaderboard.map((entry, idx) => {

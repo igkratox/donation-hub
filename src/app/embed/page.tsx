@@ -9,6 +9,7 @@ function EmbedContent() {
   const projectId = params.get('project') || 'default-project';
   const projectName = params.get('name') || undefined;
   const title = params.get('title') || undefined;
+  const initialTab = params.get('tab') === 'leaderboard' ? 'leaderboard' : 'donate';
 
   const userName = params.get('user_name') || undefined;
   const userUsername = params.get('user_username') || undefined;
@@ -46,6 +47,7 @@ function EmbedContent() {
         projectId={projectId}
         projectName={projectName}
         title={title}
+        initialTab={initialTab}
         user={
           hasUser
             ? {
