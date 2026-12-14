@@ -56,6 +56,14 @@ export interface DonationPanelProps {
   user?: DonationUserContext;
 }
 
+const DEFAULT_METHOD_LOGOS: Record<string, string> = {
+  bkash: '/logos/bkash.svg',
+  nagad: '/logos/nagad.svg',
+  rocket: '/logos/rocket.svg',
+  bangla_qr: '/logos/bangla-qr.svg',
+  visa: '/logos/visa.svg',
+};
+
 const FALLBACK_METHODS: DynamicPaymentMethod[] = PAYMENT_METHODS.map((m) => ({
   id: m.id,
   label: m.label,
@@ -65,7 +73,7 @@ const FALLBACK_METHODS: DynamicPaymentMethod[] = PAYMENT_METHODS.map((m) => ({
       ? PAYMENT_CONFIG.visaDonateUrl
       : m.number || null,
   qr_url: m.id === 'bangla_qr' ? PAYMENT_CONFIG.banglaQrUrl : null,
-  logo_url: null,
+  logo_url: DEFAULT_METHOD_LOGOS[m.id] || null,
   accent: m.accent,
   instruction: m.instruction,
 }));
@@ -352,6 +360,7 @@ export function DonationPanel({
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                 {methods.map((method) => {
                   const isActive = activeConfig.id === method.id;
+                  const logoSrc = method.logo_url || DEFAULT_METHOD_LOGOS[method.id];
                   return (
                     <button
                       key={method.id}
@@ -363,12 +372,12 @@ export function DonationPanel({
                           : 'border-slate-800 bg-slate-950/50 text-slate-400 hover:border-slate-700 hover:text-slate-200'
                       }`}
                     >
-                      {method.logo_url ? (
+                      {logoSrc ? (
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img
-                          src={method.logo_url}
+                          src={logoSrc}
                           alt={method.label}
-                          className="w-4 h-4 rounded-sm object-contain shrink-0"
+                          className="w-5 h-5 rounded-md object-contain shrink-0"
                         />
                       ) : (
                         <span
