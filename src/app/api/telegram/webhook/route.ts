@@ -35,7 +35,7 @@ interface TelegramCallbackQuery {
 }
 
 function isAdmin(userId?: number, chatId?: number): boolean {
-  const adminChatId = process.env.TELEGRAM_ADMIN_CHAT_ID;
+  const adminChatId = (process.env.TELEGRAM_ADMIN_CHAT_ID || '').trim();
   if (!adminChatId) return false;
   return (
     String(userId ?? '') === String(adminChatId) ||
@@ -511,7 +511,7 @@ async function handleAdminCommand(msg: TelegramMessage) {
 
 export async function POST(req: NextRequest) {
   try {
-    const expectedSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
+    const expectedSecret = (process.env.TELEGRAM_WEBHOOK_SECRET || '').trim();
     if (expectedSecret) {
       const receivedSecret = req.headers.get('x-telegram-bot-api-secret-token');
       if (receivedSecret !== expectedSecret) {

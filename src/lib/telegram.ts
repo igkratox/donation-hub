@@ -25,8 +25,8 @@ export function escapeHtml(text: string): string {
 }
 
 export function getBotConfig() {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_ADMIN_CHAT_ID;
+  const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+  const chatId = (process.env.TELEGRAM_ADMIN_CHAT_ID || '').trim();
   if (!token || !chatId) {
     throw new Error('Missing TELEGRAM_BOT_TOKEN or TELEGRAM_ADMIN_CHAT_ID in environment.');
   }
@@ -129,7 +129,7 @@ export async function sendTelegramMessage(
   replyMarkup?: unknown
 ) {
   const { token } = getBotConfig();
-  await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -139,6 +139,10 @@ export async function sendTelegramMessage(
       ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
     }),
   });
+  const data = await res.json();
+  if (!data.ok) {
+    console.error('sendTelegramMessage failed:', data);
+  }
 }
 
 export async function answerCallbackQuery(callbackQueryId: string, text: string) {
