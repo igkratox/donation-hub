@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
     const meta = body?.meta && typeof body.meta === 'object' ? body.meta : {};
 
     if (!projectId || !ALLOWED_EVENTS.has(eventType)) {
-      return corsJson({ error: 'Invalid project_id or event_type' }, { status: 400 });
+      return corsJson({ error: 'Invalid project_id or event_type' }, 400);
     }
 
     const supabase = getSupabaseAdmin();
@@ -34,11 +34,11 @@ export async function POST(req: NextRequest) {
     });
 
     if (error) {
-      return corsJson({ error: error.message }, { status: 500 });
+      return corsJson({ error: error.message }, 500);
     }
     return corsJson({ ok: true });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to track event';
-    return corsJson({ error: message }, { status: 500 });
+    return corsJson({ error: message }, 500);
   }
 }
