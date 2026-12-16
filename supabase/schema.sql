@@ -102,3 +102,15 @@ create policy "Public read access for donation screenshots"
 grant usage on schema public to anon, authenticated, service_role;
 grant all on table public.donations, public.projects, public.payment_methods to service_role;
 grant select on table public.donations, public.payment_methods to anon, authenticated;
+
+-- Lightweight per-project analytics events (visits, checks, donate clicks, leaderboard clicks)
+create table if not exists public.site_events (
+  id bigint generated always as identity primary key,
+  project_id text not null,
+  event_type text not null,
+  meta jsonb,
+  created_at timestamptz not null default now()
+);
+create index if not exists idx_site_events_project_type
+  on public.site_events (project_id, event_type, created_at desc);
+alter table public.site_events enable row level security;
