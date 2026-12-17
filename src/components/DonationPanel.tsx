@@ -609,12 +609,10 @@ export function DonationPanel({
                 </div>
                 <div>
                   <label className="block text-xs text-slate-300 mb-1">
-                    Transaction ID (TrxID){' '}
-                    {activeConfig.type === 'link' ? '(Optional)' : '*'}
+                    Transaction ID (TrxID) (Optional)
                   </label>
                   <input
                     type="text"
-                    required={activeConfig.type !== 'link'}
                     value={trxId}
                     onChange={(e) => setTrxId(e.target.value)}
                     placeholder={

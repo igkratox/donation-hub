@@ -129,9 +129,6 @@ export async function POST(req: NextRequest) {
           400
         );
       }
-      if (!trxId) {
-        return corsJson({ error: 'Transaction ID (TrxID) is required.' }, 400);
-      }
     }
 
     let screenshotUrl: string | null = null;
